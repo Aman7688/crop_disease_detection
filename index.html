@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CropGuard AI — Smart Crop Disease Detection</title>
+  <meta name="description" content="AI-powered crop disease detection from leaf photos. Instant diagnosis, treatment recommendations, and outbreak mapping for farmers.">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <a href="#home" class="nav-brand"><span>🌿</span> CropGuard AI</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" class="active">Home</a></li>
+      <li><a href="#scanner">Scanner</a></li>
+      <li><a href="#library">Diseases</a></li>
+      <li><a href="#map">Map</a></li>
+      <li><a href="#history">History</a></li>
+    </ul>
+    <button class="mobile-toggle" id="menuToggle" aria-label="Menu">☰</button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-particles"></div>
+    <div class="hero-content fade-in">
+      <div class="hero-badge"><span class="dot"></span> AI-Powered Plant Analysis</div>
+      <h1>Protect Your Crops with <span class="gradient-text">Intelligent Detection</span></h1>
+      <p>Snap a photo of any leaf and get instant disease diagnosis, treatment plans, and outbreak alerts — powered by deep learning.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <a href="#scanner" class="btn btn-primary">🔬 Start Scanning</a>
+        <a href="#library" class="btn btn-outline">📚 Disease Library</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="stat-value">38+</div><div class="stat-label">Diseases Detected</div></div>
+        <div class="stat-item"><div class="stat-value">14</div><div class="stat-label">Crop Species</div></div>
+        <div class="stat-item"><div class="stat-value">95%</div><div class="stat-label">Model Accuracy</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCANNER -->
+  <section class="section" id="scanner">
+    <div class="section-header fade-in">
+      <h2>🔬 Disease Scanner</h2>
+      <p>Upload a leaf photo or use your camera for instant AI-powered diagnosis</p>
+      <div class="section-divider"></div>
+    </div>
+    <div class="scanner-container fade-in">
+      <div class="upload-zone" id="uploadZone">
+        <div id="uploadPlaceholder">
+          <div class="upload-icon">📷</div>
+          <h3>Drop a leaf photo here</h3>
+          <p>or click to browse · JPG, PNG, WebP</p>
+        </div>
+        <img id="uploadPreview" class="upload-preview" alt="Preview">
+        <div class="upload-actions" style="display:none">
+          <button class="btn btn-primary btn-sm" id="scanBtn">🔬 Analyze</button>
+          <button class="btn btn-outline btn-sm" id="cameraBtn">📷 Camera</button>
+          <button class="btn btn-outline btn-sm" id="resetBtn">↩ Reset</button>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <div class="scanning-overlay" id="scanOverlay">
+          <div class="scan-ring" style="position:relative"></div>
+          <p>Analyzing leaf patterns...</p>
+        </div>
+      </div>
+      <div class="results-panel" id="resultsPanel">
+        <div id="resultsContent">
+          <div class="results-placeholder">
+            <div class="icon">🔬</div>
+            <h3>Awaiting Analysis</h3>
+            <p>Upload or capture a leaf photo to begin diagnosis</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DISEASE LIBRARY -->
+  <section class="section" id="library">
+    <div class="section-header fade-in">
+      <h2>📚 Disease Library</h2>
+      <p>Browse our comprehensive database of crop diseases and treatments</p>
+      <div class="section-divider"></div>
+    </div>
+    <div class="library-controls fade-in">
+      <div class="search-wrapper">
+        <input type="text" class="search-box" id="diseaseSearch" placeholder="Search diseases, crops, symptoms...">
+      </div>
+      <div class="filter-chips" id="filterChips"></div>
+    </div>
+    <div class="disease-grid fade-in" id="diseaseGrid"></div>
+  </section>
+
+  <!-- OUTBREAK MAP -->
+  <section class="map-section" id="map">
+    <div class="section-header fade-in">
+      <h2>🗺️ Outbreak Map</h2>
+      <p>Geo-tagged disease reports from scans across regions</p>
+      <div class="section-divider"></div>
+    </div>
+    <div class="map-container fade-in" id="outbreakMap"></div>
+    <div class="map-stats fade-in">
+      <div class="map-stat-card"><div class="value" id="mapTotal">0</div><div class="label">Total Reports</div></div>
+      <div class="map-stat-card"><div class="value" id="mapRegions">0</div><div class="label">Regions</div></div>
+      <div class="map-stat-card"><div class="value" id="mapCritical">0</div><div class="label">Critical Alerts</div></div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="section" id="history">
+    <div class="section-header fade-in">
+      <h2>📋 Diagnosis History</h2>
+      <p>Track your past scans and monitor crop health over time</p>
+      <div class="section-divider"></div>
+    </div>
+    <div class="history-controls fade-in">
+      <span style="color:var(--text-muted);font-size:0.9rem"><span id="historyCount">0</span> records</span>
+      <div style="display:flex;gap:0.5rem">
+        <button class="btn btn-outline btn-sm" onclick="exportHistory()">📥 Export CSV</button>
+        <button class="btn btn-outline btn-sm" onclick="clearAllHistory()" style="border-color:rgba(239,68,68,0.3);color:#f87171">🗑️ Clear All</button>
+      </div>
+    </div>
+    <div class="history-list fade-in" id="historyList"></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h4>🌿 CropGuard AI</h4>
+        <p>Empowering farmers with AI-driven crop disease detection. Early diagnosis, better yields, healthier communities.</p>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <p><a href="#library">Disease Library</a></p>
+        <p><a href="#scanner">Scanner</a></p>
+        <p><a href="#map">Outbreak Map</a></p>
+      </div>
+      <div>
+        <h4>About</h4>
+        <p>Built with TensorFlow.js & MobileNet. Trained on PlantVillage dataset with 38+ disease classes.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 CropGuard AI · Built by Aman Yadav · Powered by Deep Learning</p>
+    </div>
+  </footer>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="diseaseModal" onclick="if(event.target===this)closeDiseaseModal()">
+    <div class="modal"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container"></div>
+
+  <!-- SCRIPTS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/disease-db.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
